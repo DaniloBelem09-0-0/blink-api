@@ -1,0 +1,200 @@
+{
+    "schemes": [
+        "http"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "This is a sample server for a payment gateway.",
+        "title": "Blink Payment Gateway API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/",
+    "paths": {
+        "/payments": {
+            "post": {
+                "description": "Cria um novo pagamento com detalhes do Pix ou Cartão.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Criar um novo pagamento",
+                "parameters": [
+                    {
+                        "description": "Detalhes do pagamento",
+                        "name": "pagamento",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/payment.Payment"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pagamento criado com sucesso",
+                        "schema": {
+                            "$ref": "#/definitions/payment.Payment"
+                        }
+                    },
+                    "400": {
+                        "description": "Payload de requisição inválido ou campos ausentes",
+                        "schema": {
+                            "$ref": "#/definitions/payment.HTTPError"
+                        }
+                    },
+                    "500": {
+                        "description": "Falha ao salvar o pagamento",
+                        "schema": {
+                            "$ref": "#/definitions/payment.HTTPError"
+                        }
+                    }
+                }
+            }
+        },
+        "/payments/{id}": {
+            "get": {
+                "description": "Recupera um pagamento por seu ID único.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pagamentos"
+                ],
+                "summary": "Obter pagamento por ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID do pagamento",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pagamento encontrado",
+                        "schema": {
+                            "$ref": "#/definitions/payment.Payment"
+                        }
+                    },
+                    "404": {
+                        "description": "Pagamento não encontrado",
+                        "schema": {
+                            "$ref": "#/definitions/payment.HTTPError"
+                        }
+                    },
+                    "500": {
+                        "description": "Falha ao consultar o pagamento",
+                        "schema": {
+                            "$ref": "#/definitions/payment.HTTPError"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "payment.HTTPError": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer",
+                    "example": 400
+                },
+                "error": {
+                    "type": "string",
+                    "example": "Mensagem de erro"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "Descrição detalhada do erro"
+                }
+            }
+        },
+        "payment.Payment": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "description": "numeric, not string",
+                    "type": "number"
+                },
+                "card_cvv": {
+                    "type": "string"
+                },
+                "card_exp_month": {
+                    "type": "integer"
+                },
+                "card_exp_year": {
+                    "type": "integer"
+                },
+                "card_holder": {
+                    "type": "string"
+                },
+                "card_number": {
+                    "description": "optional, only for card",
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "pix_key": {
+                    "description": "optional, only for Pix",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "pending, completed, failed",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/payment.PaymentStatus"
+                        }
+                    ]
+                },
+                "type": {
+                    "description": "card or pix",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/payment.PaymentType"
+                        }
+                    ]
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "payment.PaymentStatus": {
+            "type": "string",
+            "enum": [
+                "pending",
+                "completed",
+                "failed"
+            ],
+            "x-enum-varnames": [
+                "StatusPending",
+                "StatusCompleted",
+                "StatusFailed"
+            ]
+        },
+        "payment.PaymentType": {
+            "type": "string",
+            "enum": [
+                "card",
+                "pix"
+            ],
+            "x-enum-varnames": [
+                "PaymentTypeCard",
+                "PaymentTypePix"
+            ]
+        }
+    }
+}

@@ -1,0 +1,133 @@
+basePath: /
+definitions:
+  payment.HTTPError:
+    properties:
+      code:
+        example: 400
+        type: integer
+      error:
+        example: Mensagem de erro
+        type: string
+      message:
+        example: Descrição detalhada do erro
+        type: string
+    type: object
+  payment.Payment:
+    properties:
+      amount:
+        description: numeric, not string
+        type: number
+      card_cvv:
+        type: string
+      card_exp_month:
+        type: integer
+      card_exp_year:
+        type: integer
+      card_holder:
+        type: string
+      card_number:
+        description: optional, only for card
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      pix_key:
+        description: optional, only for Pix
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/payment.PaymentStatus'
+        description: pending, completed, failed
+      type:
+        allOf:
+        - $ref: '#/definitions/payment.PaymentType'
+        description: card or pix
+      updated_at:
+        type: string
+    type: object
+  payment.PaymentStatus:
+    enum:
+    - pending
+    - completed
+    - failed
+    type: string
+    x-enum-varnames:
+    - StatusPending
+    - StatusCompleted
+    - StatusFailed
+  payment.PaymentType:
+    enum:
+    - card
+    - pix
+    type: string
+    x-enum-varnames:
+    - PaymentTypeCard
+    - PaymentTypePix
+host: localhost:8080
+info:
+  contact: {}
+  description: This is a sample server for a payment gateway.
+  title: Blink Payment Gateway API
+  version: "1.0"
+paths:
+  /payments:
+    post:
+      consumes:
+      - application/json
+      description: Cria um novo pagamento com detalhes do Pix ou Cartão.
+      parameters:
+      - description: Detalhes do pagamento
+        in: body
+        name: pagamento
+        required: true
+        schema:
+          $ref: '#/definitions/payment.Payment'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Pagamento criado com sucesso
+          schema:
+            $ref: '#/definitions/payment.Payment'
+        "400":
+          description: Payload de requisição inválido ou campos ausentes
+          schema:
+            $ref: '#/definitions/payment.HTTPError'
+        "500":
+          description: Falha ao salvar o pagamento
+          schema:
+            $ref: '#/definitions/payment.HTTPError'
+      summary: Criar um novo pagamento
+      tags:
+      - Pagamentos
+  /payments/{id}:
+    get:
+      description: Recupera um pagamento por seu ID único.
+      parameters:
+      - description: ID do pagamento
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Pagamento encontrado
+          schema:
+            $ref: '#/definitions/payment.Payment'
+        "404":
+          description: Pagamento não encontrado
+          schema:
+            $ref: '#/definitions/payment.HTTPError'
+        "500":
+          description: Falha ao consultar o pagamento
+          schema:
+            $ref: '#/definitions/payment.HTTPError'
+      summary: Obter pagamento por ID
+      tags:
+      - Pagamentos
+schemes:
+- http
+swagger: "2.0"
